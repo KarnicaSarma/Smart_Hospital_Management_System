@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MediQueue - Smart Hospital Management</title>
+  <link rel="stylesheet" href="styles.css?v=20261205b">
+</head>
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><span class="brand-cross"></span></span>
+      <div><strong>MediQueue</strong><small>Smart Hospital Management</small></div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="dashboard" type="button"><span class="nav-icon">D</span><span>Dashboard</span></button>
+      <button class="nav-item" data-view="register" type="button"><span class="nav-icon">R</span><span>Register Patient</span></button>
+      <button class="nav-item" data-view="waiting" type="button"><span class="nav-icon">W</span><span>Waiting Patients</span></button>
+      <button class="nav-item" data-view="search" type="button"><span class="nav-icon">S</span><span>Patient Search</span></button>
+      <button class="nav-item" data-view="history" type="button"><span class="nav-icon">T</span><span>Treatment History</span></button>
+      <button class="nav-item" data-view="statistics" type="button"><span class="nav-icon">A</span><span>Statistics</span></button>
+      <button class="nav-item" data-view="about" type="button"><span class="nav-icon">I</span><span>About</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="avatar">ED</span>
+      <div><strong>Emergency Desk</strong><small>Active session</small></div>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-left">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Toggle sidebar" aria-expanded="false"><span></span><span></span><span></span></button>
+        <div><span class="header-kicker">Emergency Department</span><h1 id="pageTitle">Dashboard</h1></div>
+      </div>
+      <div class="header-right">
+        <div class="department-status"><i></i><span><small>Department</small><strong>Active</strong></span></div>
+        <time id="headerDate"></time>
+        <button class="notification-button" type="button" aria-label="Notifications"><span>N</span><i id="notificationDot"></i></button>
+      </div>
+    </header>
+
+    <main class="content">
+      <section class="app-view active" id="view-dashboard">
+        <div class="welcome-row">
+          <div><h2>Good morning, Emergency Desk</h2><p>Monitor emergency cases, manage patient registrations and track treatment activities from one place.</p></div>
+          <div class="welcome-actions"><button class="btn btn-primary" type="button" data-go="register">Register New Patient</button><button class="btn btn-secondary" type="button" data-go="waiting">View Waiting List</button></div>
+        </div>
+
+        <div class="stat-grid" id="dashboardStats"></div>
+
+        <div class="dashboard-columns">
+          <article class="panel queue-summary">
+            <div class="panel-header"><div><span class="panel-kicker">Live waiting list</span><h3>Current Emergency Queue</h3></div><button class="text-button" type="button" data-go="waiting">View All</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Patient ID</th><th>Patient Name</th><th>Emergency Level</th><th>Status</th></tr></thead><tbody id="dashboardQueue"></tbody></table></div>
+          </article>
+
+          <article class="panel overview-summary">
+            <div class="panel-header"><div><span class="panel-kicker">Case distribution</span><h3>Department Overview</h3></div></div>
+            <div id="departmentOverview" class="distribution-list"></div>
+          </article>
+        </div>
+
+        <article class="panel recent-panel">
+          <div class="panel-header"><div><span class="panel-kicker">Latest completed care</span><h3>Recent Treatment Activity</h3></div><button class="text-button" type="button" data-go="history">View History</button></div>
+          <div id="recentActivity" class="recent-list"></div>
+        </article>
+      </section>
+
+      <section class="app-view" id="view-register">
+        <div class="page-heading"><div><span class="panel-kicker">Patient intake</span><h2>Register Patient</h2></div></div>
+        <div class="form-card">
+          <div class="form-card-header"><div><span class="panel-kicker">New registration</span><h3>Patient Details</h3></div><span class="id-chip" id="generatedId">Patient ID 1001</span></div>
+          <form id="patientForm" novalidate>
+            <div class="form-grid">
+              <label>Patient Name <span>*</span><input type="text" name="name" maxlength="49" placeholder="Enter full name"></label>
+              <label>Age <span>*</span><input type="number" name="age" min="0" max="120" placeholder="Enter age"></label>
+              <label class="span-two">Symptoms <span>*</span><textarea name="symptoms" maxlength="140" placeholder="Describe the patient's symptoms or chief complaint"></textarea></label>
+              <fieldset class="span-two emergency-options"><legend>Emergency Level <span>*</span></legend>
+                <label><input type="radio" name="priority" value="1"><span><strong>Critical</strong><small>Immediate attention</small></span></label>
+                <label><input type="radio" name="priority" value="2"><span><strong>High</strong><small>Urgent care</small></span></label>
+                <label><input type="radio" name="priority" value="3"><span><strong>Medium</strong><small>Prompt assessment</small></span></label>
+                <label><input type="radio" name="priority" value="4"><span><strong>Low</strong><small>Routine priority</small></span></label>
+              </fieldset>
+            </div>
+            <div id="registerMessage" class="form-message" role="status"></div>
+            <div class="form-actions"><button class="btn btn-secondary" id="clearFormBtn" type="button">Clear Form</button><button class="btn btn-primary" type="submit">Register Patient</button></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="app-view" id="view-waiting">
+        <div class="page-heading"><div><span class="panel-kicker">Emergency intake</span><h2>Emergency Waiting List</h2></div><button class="btn btn-primary" type="button" data-go="register">Register Patient</button></div>
+        <div class="toolbar-panel">
+          <div class="waiting-total"><strong id="waitingTotal">0</strong><span>patients waiting</span></div>
+          <label class="search-control"><span>Search</span><input id="waitingSearch" type="search" placeholder="Name or patient ID"></label>
+          <label class="filter-control"><span>Emergency level</span><select id="levelFilter"><option value="all">All levels</option><option value="1">Critical</option><option value="2">High</option><option value="3">Medium</option><option value="4">Low</option></select></label>
+          <button class="icon-button" id="refreshWaitingBtn" type="button" title="Refresh waiting list">R</button>
+        </div>
+        <article class="panel table-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Patient ID</th><th>Patient Name</th><th>Age</th><th>Symptoms</th><th>Emergency Level</th><th>Status</th><th>Action</th></tr></thead><tbody id="waitingTable"></tbody></table></div></article>
+      </section>
+
+      <section class="app-view" id="view-search">
+        <div class="page-heading"><div><span class="panel-kicker">Patient records</span><h2>Patient Search</h2></div></div>
+        <div class="search-layout">
+          <article class="panel search-panel">
+            <h3>Find a patient</h3><p>Search by patient ID across waiting and treated records.</p>
+            <div class="patient-search-form"><label for="patientSearchId">Patient ID</label><div><input id="patientSearchId" type="number" min="1001" placeholder="Enter patient ID"><button class="btn btn-primary" id="patientSearchBtn" type="button">Search</button></div></div>
+          </article>
+          <article class="panel search-result-panel" id="searchResult"><div class="empty-search"><span>S</span><h3>Patient record appears here</h3><p>Enter a patient ID to view their details and current status.</p></div></article>
+        </div>
+      </section>
+
+      <section class="app-view" id="view-history">
+        <div class="page-heading"><div><span class="panel-kicker">Care records</span><h2>Treatment History</h2></div><button class="btn btn-secondary" id="treatNextBtn" type="button">Treat Next Patient</button></div>
+        <article class="panel table-panel"><div class="table-wrap"><table class="data-table"><thead><tr><th>Patient ID</th><th>Patient Name</th><th>Age</th><th>Emergency Level</th><th>Treatment Status</th><th>Treatment Order</th></tr></thead><tbody id="historyTable"></tbody></table></div></article>
+      </section>
+
+      <section class="app-view" id="view-statistics">
+        <div class="page-heading"><div><span class="panel-kicker">Department performance</span><h2>Statistics</h2></div></div>
+        <div class="stat-grid statistics-grid" id="statisticsCards"></div>
+        <div class="charts-grid">
+          <article class="panel chart-panel"><div class="panel-header"><div><span class="panel-kicker">Current patients</span><h3>Emergency Level Distribution</h3></div></div><div id="levelDistribution" class="bar-chart"></div></article>
+          <article class="panel chart-panel"><div class="panel-header"><div><span class="panel-kicker">Care status</span><h3>Patient Status</h3></div></div><div id="statusDistribution" class="status-chart"></div></article>
+        </div>
+      </section>
+
+      <section class="app-view" id="view-about">
+        <div class="page-heading"><div><span class="panel-kicker">Platform information</span><h2>About MediQueue</h2></div></div>
+        <div class="about-layout">
+          <article class="about-main panel"><span class="about-mark">M</span><h3>About MediQueue</h3><p>MediQueue is a hospital emergency management platform designed to organize patient registrations, prioritize emergency cases and maintain treatment records efficiently.</p></article>
+          <div class="about-cards"><article class="panel"><span>01</span><h3>Project Overview</h3><p>A centralized workspace for emergency department intake and patient movement.</p></article><article class="panel"><span>02</span><h3>Key Features</h3><p>Registration, live waiting management, patient search, treatment history and department statistics.</p></article><article class="panel"><span>03</span><h3>Purpose</h3><p>To make emergency patient organization clear, consistent and easy to monitor.</p></article></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js?v=20261205b"></script>
+</body>
+</html>
